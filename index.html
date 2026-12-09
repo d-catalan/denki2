@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Anki C2" />
+  <title>Anki C2 — Repaso Computación II</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>Anki C2</h1>
+      </div>
+      <div class="topbar-meta" id="topbar-meta"></div>
+    </header>
+
+    <main class="main-content">
+      <!-- VISTA 1: MAZOS -->
+      <section id="view-decks" class="view active" aria-label="Mazos">
+        <div class="summary-strip" id="summary-strip"></div>
+
+        <div class="quick-actions">
+          <button class="btn btn-primary btn-block" id="btn-study-all">Estudiar todo Compu 2</button>
+          <button class="btn btn-secondary" id="btn-cram-all" title="Repaso libre sin tocar el calendario SM-2">⚡ Cram</button>
+          <button class="btn btn-secondary" id="btn-hard-all" title="Solo tarjetas falladas o difíciles">Falladas</button>
+        </div>
+
+        <div class="section-head">
+          <h2>Bloques (Monotarea)</h2>
+          <button class="btn btn-ghost btn-sm" id="btn-new-deck">+ Mazo</button>
+        </div>
+        <div class="deck-list" id="deck-list"></div>
+      </section>
+
+      <!-- VISTA 2: ESTUDIAR -->
+      <section id="view-study" class="view" aria-label="Estudiar">
+        <div class="study-header">
+          <button class="btn btn-ghost btn-sm" id="btn-study-back">← Mazos</button>
+          <div class="study-status" id="study-status"></div>
+          <div class="study-tools">
+            <button class="btn btn-ghost btn-sm" id="btn-undo" disabled>Deshacer</button>
+            <button class="btn btn-ghost btn-sm" id="btn-edit-current">Editar</button>
+          </div>
+        </div>
+
+        <div id="study-empty" class="empty-card hidden"></div>
+
+        <article id="study-card" class="flashcard hidden">
+          <div class="card-meta" id="card-meta"></div>
+          <div class="card-face card-front" id="card-front"></div>
+
+          <div class="hint-wrap hidden" id="hint-wrap">
+            <button class="btn btn-ghost btn-sm" id="btn-toggle-hint">Ver pista</button>
+            <div class="hint-body hidden" id="card-hint"></div>
+          </div>
+
+          <div class="card-divider hidden" id="card-divider"></div>
+          <div class="card-face card-back hidden" id="card-back"></div>
+
+          <div class="trap-box hidden" id="trap-box">
+            <div class="trap-title">Ojo examen / Perturbación</div>
+            <div class="trap-body" id="card-trap"></div>
+          </div>
+        </article>
+
+        <div class="study-footer" id="study-footer">
+          <button class="btn btn-primary btn-block btn-lg hidden" id="btn-show-answer">Mostrar respuesta</button>
+          <div class="rating-grid hidden" id="rating-grid">
+            <button class="rate-btn rate-again" data-rating="again">
+              <span class="rate-label">Otra vez</span>
+              <span class="rate-time" id="ivl-again">-</span>
+            </button>
+            <button class="rate-btn rate-hard" data-rating="hard">
+              <span class="rate-label">Difícil</span>
+              <span class="rate-time" id="ivl-hard">-</span>
+            </button>
+            <button class="rate-btn rate-good" data-rating="good">
+              <span class="rate-label">Bien</span>
+              <span class="rate-time" id="ivl-good">-</span>
+            </button>
+            <button class="rate-btn rate-easy" data-rating="easy">
+              <span class="rate-label">Fácil</span>
+              <span class="rate-time" id="ivl-easy">-</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: TARJETAS -->
+      <section id="view-cards" class="view" aria-label="Tarjetas">
+        <div class="section-head">
+          <h2>Explorar tarjetas</h2>
+          <button class="btn btn-primary btn-sm" id="btn-new-card">+ Tarjeta</button>
+        </div>
+
+        <div class="filters-bar">
+          <input type="search" id="search-input" placeholder="Buscar fórmula, método o trampa..." autocomplete="off" />
+          <div class="filter-row">
+            <select id="filter-deck"></select>
+            <select id="filter-state">
+              <option value="all">Todos los estados</option>
+              <option value="new">Nuevas</option>
+              <option value="learning">Aprendiendo</option>
+              <option value="review">Repasar</option>
+              <option value="lapsed">Falladas</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cards-count" id="cards-count"></div>
+        <div class="cards-list" id="cards-list"></div>
+      </section>
+
+      <!-- VISTA 4: AJUSTES -->
+      <section id="view-settings" class="view" aria-label="Ajustes">
+        <h2>Ajustes y Copia</h2>
+
+        <div class="panel">
+          <h3>Estado del mazo</h3>
+          <div class="stats-grid" id="stats-grid"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Límites diarios</h3>
+          <form id="settings-form" class="form-stack">
+            <label>
+              Tarjetas nuevas por día
+              <input type="number" id="set-new-day" min="1" max="200" required />
+            </label>
+            <label>
+              Repasos máximos por día
+              <input type="number" id="set-rev-day" min="10" max="999" required />
+            </label>
+            <button type="submit" class="btn btn-primary">Guardar límites</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Backup PC ↔ iPhone (JSON)</h3>
+          <p class="muted">Los datos se guardan en este dispositivo. Exporta el JSON para mover tu progreso entre navegador e iPhone.</p>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btn-export-json">Exportar JSON</button>
+            <label class="btn btn-secondary file-label">
+              Importar JSON
+              <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+            </label>
+          </div>
+          <button class="btn btn-danger btn-sm" id="btn-reset-progress">Reiniciar progreso SM-2</button>
+        </div>
+
+        <div class="panel">
+          <h3>Instalar en iPhone (HTTPS)</h3>
+          <ol class="guide-list">
+            <li>Sube esta carpeta <code>anki</code> a <strong>Cloudflare Pages</strong> (arrastrando en <em>Upload assets</em> o vía GitHub).</li>
+            <li>Abre la URL <code>https://*.pages.dev</code> en <strong>Safari</strong> de tu iPhone.</li>
+            <li>Pulsa <strong>Compartir → Añadir a pantalla de inicio</strong>. Funciona offline con LaTeX incluido tras la primera carga.</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Navegación principal">
+      <button class="tab-btn active" data-tab="decks">Mazos</button>
+      <button class="tab-btn" data-tab="study">Estudiar</button>
+      <button class="tab-btn" data-tab="cards">Tarjetas</button>
+      <button class="tab-btn" data-tab="settings">Ajustes</button>
+    </nav>
+  </div>
+
+  <!-- MODAL TARJETA -->
+  <dialog id="card-dialog" class="modal">
+    <form method="dialog" id="card-form" class="modal-body">
+      <div class="modal-head">
+        <h3 id="card-dialog-title">Nueva tarjeta</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-card-dialog">✕</button>
+      </div>
+      <input type="hidden" id="edit-card-id" />
+      <label>
+        Mazo
+        <select id="edit-card-deck" required></select>
+      </label>
+      <label>
+        Anverso (admite `$...$`, `$$...$$`, `` `código` `` y ```cpp)
+        <textarea id="edit-card-front" rows="3" required></textarea>
+      </label>
+      <label>
+        Reverso
+        <textarea id="edit-card-back" rows="4" required></textarea>
+      </label>
+      <label>
+        Pista opcional
+        <input type="text" id="edit-card-hint" />
+      </label>
+      <label>
+        Ojo examen / Perturbación (opcional)
+        <textarea id="edit-card-trap" rows="2"></textarea>
+      </label>
+      <div class="preview-box">
+        <div class="preview-label">Vista previa (reverso)</div>
+        <div id="edit-card-preview"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger hidden" id="btn-delete-card">Eliminar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL MAZO -->
+  <dialog id="deck-dialog" class="modal">
+    <form method="dialog" id="deck-form" class="modal-body">
+      <div class="modal-head">
+        <h3>Nuevo mazo</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-deck-dialog">✕</button>
+      </div>
+      <label>
+        Nombre del mazo
+        <input type="text" id="new-deck-name" required maxlength="60" placeholder="Ej. 8. Simulacro Examen" />
+      </label>
+      <label>
+        Descripción breve
+        <input type="text" id="new-deck-desc" maxlength="100" placeholder="Opcional" />
+      </label>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary">Crear mazo</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
