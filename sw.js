@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anki-c2-v1';
+const CACHE_NAME = 'anki-c2-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './scheduler.js',
   './render.js',
   './storage.js',
+  './drive-sync.js',
   './deck-compu2.js',
   './manifest.json',
   './icon-192.png',

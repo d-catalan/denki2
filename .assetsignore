@@ -2,3 +2,4 @@
 .assetsignore
 wrangler.jsonc
 README.md
+google-apps-script.js
