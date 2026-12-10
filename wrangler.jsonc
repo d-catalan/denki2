@@ -1,0 +1,8 @@
+{
+  "name": "mydenki2",
+  "compatibility_date": "2025-05-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "."
+  }
+}
