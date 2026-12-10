@@ -179,7 +179,7 @@ function openDeckMenu(deckId, anchorEl) {
   }
 
   activeMenuDeckId = deckId;
-  const isBuiltin = deckId === 'c2-all' || deckId === 'all' || deckId.startsWith('c2-');
+  const isVirtualGroup = deckId === 'c2-all' || deckId === 'all';
   const menu = $('deck-menu');
   menu.innerHTML = `
     <button type="button" class="deck-menu-item" data-menu-action="study">Estudiar ahora</button>
@@ -188,7 +188,7 @@ function openDeckMenu(deckId, anchorEl) {
     <div class="deck-menu-sep"></div>
     <button type="button" class="deck-menu-item" data-menu-action="browse">Explorar tarjetas</button>
     <button type="button" class="deck-menu-item" data-menu-action="options">Opciones</button>
-    ${isBuiltin ? '' : '<div class="deck-menu-sep"></div><button type="button" class="deck-menu-item danger" data-menu-action="delete">Eliminar mazo</button>'}
+    ${isVirtualGroup ? '' : '<div class="deck-menu-sep"></div><button type="button" class="deck-menu-item danger" data-menu-action="delete">Eliminar mazo</button>'}
   `;
 
   menu.classList.remove('hidden');
@@ -652,7 +652,7 @@ function openCardDialog(card = null) {
 
 function deleteCustomDeck(deckId) {
   const deck = store.decks.find((d) => d.id === deckId);
-  if (!deck || deckId.startsWith('c2-')) return;
+  if (!deck) return;
   if (!confirm(`¿Eliminar el mazo "${deck.name}" y todas sus tarjetas?`)) return;
   const now = Date.now();
   const removedCardIds = new Set(store.cards.filter((c) => c.deckId === deckId).map((c) => c.id));
@@ -951,7 +951,7 @@ function bindEvents() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `anki-c2-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `denki-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   });

@@ -1,4 +1,4 @@
-import { DEFAULT_DECKS, DEFAULT_CARDS } from './deck-compu2.js';
+import { DEFAULT_DECKS, DEFAULT_CARDS } from './deck-demo.js';
 import { DEFAULT_SETTINGS, getStudyDayKey } from './scheduler.js';
 
 const STORAGE_KEY = 'anki_c2_v1';
@@ -34,7 +34,7 @@ function normalizeTombstones(map) {
   return out;
 }
 
-// Fusión no destructiva: añade tarjetas o mazos nuevos de `deck-compu2.js` sin tocar progreso ni tarjetas propias.
+// Normaliza estructura y metadatos sin reinyectar mazos de prueba en almacenes ya existentes.
 function mergeDefaults(store, now = Date.now()) {
   store.version = 1;
   store.updatedAt = Number(store.updatedAt) || now;
@@ -43,20 +43,6 @@ function mergeDefaults(store, now = Date.now()) {
   store.deletedDeckIds = normalizeTombstones(store.deletedDeckIds);
   store.deletedCardIds = normalizeTombstones(store.deletedCardIds);
 
-  const deckIds = new Set(store.decks.map((d) => d.id));
-  for (const d of DEFAULT_DECKS) {
-    if (!deckIds.has(d.id)) {
-      store.decks.push({ ...d });
-      deckIds.add(d.id);
-    }
-  }
-  const cardIds = new Set(store.cards.map((c) => c.id));
-  for (const c of DEFAULT_CARDS) {
-    if (!cardIds.has(c.id) && !store.deletedCardIds[c.id]) {
-      store.cards.push({ ...c });
-      cardIds.add(c.id);
-    }
-  }
   store.settings = { ...DEFAULT_SETTINGS, ...(store.settings || {}) };
   store.progress = store.progress && typeof store.progress === 'object' ? store.progress : {};
   store.streak = store.streak && typeof store.streak === 'object'

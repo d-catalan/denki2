@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#2c2c2c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Anki C2" />
-  <title>Anki C2 — Repaso Computación II</title>
+  <meta name="apple-mobile-web-app-title" content="Denki" />
+  <title>Denki — Flashcards SM-2</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
@@ -237,11 +237,11 @@
           </div>
 
           <div class="panel">
-            <h3>Instalar en iPhone sin VPN (GitHub Pages + Drive)</h3>
+            <h3>Instalar en iPhone y conectar tu Google Drive</h3>
             <ol class="guide-list">
-              <li>Activa <strong>GitHub Pages</strong> en tu repositorio (<em>Settings → Pages → Branch main / root</em>) para evitar los bloqueos de Cloudflare en España sin usar VPN.</li>
-              <li>Crea un proyecto en <code>script.google.com</code>, pega <code>google-apps-script.js</code>, pon tu propia clave secreta y despliégalo como <strong>Aplicación web</strong> (<em>Ejecutar como: Yo</em> · <em>Acceso: Cualquier persona</em>).</li>
-              <li>Abre la web en <strong>Safari</strong> del iPhone → <strong>Compartir → Añadir a pantalla de inicio</strong>, y pega la URL y tu clave arriba en PC e iPhone.</li>
+              <li>Abre <code>https://d-catalan.github.io/denki2/</code> (o tu propio fork en <strong>GitHub Pages</strong>) en <strong>Safari</strong> del iPhone → <strong>Compartir → Añadir a pantalla de inicio</strong>.</li>
+              <li>Si quieres sincronizar entre PC y móvil, crea un proyecto en <code>script.google.com</code>, pega <code>google-apps-script.js</code>, cambia <code>SYNC_SECRET</code> por una clave propia (mín. 12 caracteres) y despliégalo como <strong>Aplicación web</strong> (<em>Ejecutar como: Yo</em> · <em>Acceso: Cualquier persona</em>).</li>
+              <li>Pega la URL <code>/exec</code> y tu clave arriba en cada dispositivo. Sube mazos <code>.json</code> a <code>AnkiC2/mazos</code> en tu Drive para importarlos con un toque.</li>
             </ol>
           </div>
         </div>
